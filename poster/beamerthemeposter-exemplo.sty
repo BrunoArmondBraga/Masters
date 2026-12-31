@@ -94,11 +94,10 @@
  \leavevmode
   \begin{columns}
        \begin{column}{.126\linewidth}
-         \begin{center}
-           {\ }\\[3mm]
-           \includegraphics[width=0.9\linewidth]{ime.pdf}\\[3mm]
-           \includegraphics[width=0.9\linewidth]{Fapesp.pdf}
-         \end{center}
+         \makebox[\linewidth][c]{%
+          \hspace{5cm}%
+          \includegraphics[width=1.4\linewidth]{ime.pdf}
+         }
        \end{column}
 	\begin{column}{.747\linewidth}
 		\vskip5mm
@@ -110,11 +109,11 @@
 		\vskip2cm
 	\end{column}
        \begin{column}{.126\linewidth}
-         \begin{center}
-            {\ }\\[3mm]
-           \includegraphics[width=0.7\linewidth]{32SIICUSP.pdf}\\[3mm]
-           \includegraphics[width=0.9\linewidth]{PRPUsp.pdf}
-         \end{center}
+          \makebox[\linewidth][c]{%
+          \hspace{-0.8cm}%
+          \vspace{-0.5cm}%
+          \includegraphics[width=1.2\linewidth]{cnpq.pdf}
+         }
        \end{column}
     \vspace{1cm}
   \end{columns}
@@ -186,7 +185,7 @@
   %{\parskip0pt\par}%
   \usebeamerfont{block body}%
   \vskip-0.1cm
-  \begin{beamercolorbox}[sep=0.5cm, rounded=true,center]{block alerted title}%
+  \begin{beamercolorbox}[sep=0.4cm, rounded=true,center]{block alerted title}%
   \setlength{\inboxwd}{\linewidth}
   \addtolength{\inboxwd}{-1cm}
   \begin{beamercolorbox}[rounded=true,wd={\inboxwd},center]{block alerted body}

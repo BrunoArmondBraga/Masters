@@ -16,6 +16,7 @@
 \usepackage{tikz-qtree}
 \usetikzlibrary{matrix,backgrounds, decorations.pathreplacing, automata, arrows}
 \usepackage{subfig}
+\usepackage{comment}
 
 
 
@@ -79,9 +80,8 @@
 %
 %==Title, date and authors of the poster=======================================
 \title{Sparse cuts in graphs}
-\author{Bruno Armond Braga \hspace{80pt} Advisor: Cristina Gomes Fernandes}
-\institute{\vspace{3pt}Computer Science Department,
-Institute of Mathematics and Statistics, University of São Paulo\vspace{-15pt}}
+\author{Bruno Armond Braga \hspace{80pt} Advisor: Cristina G. Fernandes}
+\institute{\vspace{3pt}Institute of Mathematics, Statistics and Computer Science, University of São Paulo, Brazil\vspace{-15pt}}
 %\date{\today}
 
 
@@ -99,63 +99,175 @@ Institute of Mathematics and Statistics, University of São Paulo\vspace{-15pt}}
 
 	\begin{alertblock}{Introduction}
 
-Let $G = \(V,E\)$ be a connected graph with $n$ vertices and $m$ edges. We call $S \subseteq V$ a \textit{cut} if $G-S$ is disconnected. We call a cut $S$ an \textit{independent cut} if $S$ is independent. Independent cuts play a major role in some decomposition algorithms and are related to perfect graphs and some coloring problems.
-In this work, we are interested in investigating sparse vertex cuts.
+Let $G = \(V,E\)$ be a connected graph with $n$ vertices and $m$ edges without loops or multiple edges. We call a set of vertices \textit{independent} in $G$ if the vertices in this set are pairwise non-adjacent.
+We call $S \subseteq V$ a \textit{cut} if $G-S$ is disconnected. We denote by $G[S]$ the subgraph of $G$ induced by $S$.
+
+%Cuts are fundamental objects in graph theory, providing a natural way to study connectivity and structural properties of graphs.
+
+In this work, we are interested in investigating sparse cuts with additional structural constraints.
 
 \vskip2ex
 
 	\end{alertblock}
 	\vskip2ex
 
-	\begin{block}{Computation Model\vspace{5pt}}
+	\begin{block}{Independent Cuts\vspace{5pt}}
+  We call a cut $S$ of $G$ an \textit{independent cut} if $S$ is independent. 
+  Independent cuts play a major role in some decomposition algorithms and are related to perfect graphs and some coloring problems.
 
+  We call the graph $G$ \textit{fragile} if $G$ has an independent cut. \vskip1ex
+  \begin{figure}
+    \scalebox{1.2}{
+      \begin{tikzpicture}[
+          %scale=1.5,
+          vertice/.style={circle, fill=black, inner sep=0pt, minimum size=6pt},
+          aresta/.style={thick}
+      ]
+
+          \pgfmathsetmacro{\length}{3}
+          % Lado esquerdo
+          \node[vertice] (a1) at (0,4) {};
+          \node[vertice] (a2) at (0,2) {};
+          \node[vertice] (a3) at (0,0) {};
+
+          % Vértices do corte
+          \node[vertice] (c1) at (\length,3.5) {};
+          \node[vertice] (c2) at (\length,1) {};
+
+          % Lado direito
+          \node[vertice] (b1) at ({2*\length},4) {};
+          \node[vertice] (b2) at ({2*\length},2) {};
+          \node[vertice] (b3) at ({2*\length},0) {};
+
+          % Arestas do lado esquerdo
+          \draw[aresta] (a1) -- (a2) -- (a3);
+          \draw[aresta] (a1) to[bend right=35] (a3);
+
+          % Arestas do lado direito
+          \draw[aresta] (b1) -- (b2) -- (b3);
+          \draw[aresta] (b1) to[bend left=35] (b3);
+
+          % Arestas entre os lados e o corte
+          \foreach \x/\y in {a1/c1, a2/c1, a2/c2, a3/c2, c1/b1, c1/b2, c2/b2, c2/b3} {
+              \draw[aresta] (\x) -- (\y);
+          }
+
+          % Representação do vertex cut
+          \draw[red, very thick] (\length,2.25) ellipse [x radius=0.6, y radius=1.9];
+      \end{tikzpicture}
+    }
+    \caption{Fragile graph with an independent cut in red.}
+  \end{figure}
+  \textit{Conjecture (Caro)}: If $m \leq 2n - 4$, then $G$ contains an independent cut. \vskip2ex
   
-	\end{block}
-    \vskip1ex
-    \begin{block}{Splay Trees\vspace{5pt}}
+  Caro's Conjecture was confirmed by Chen and Yu (2002), who proved the following stronger statement:
 
-  Sleator and Tarjan proposed the splay tree in 1985. This data structure follows the “move to front” heuristic and, after each access, the tree is restructured through double rotations to the root, bringing the node of the accessed key to the tree's root.
-\vskip2ex
-\begin{figure}
-  \includegraphics[scale=1.05]{fullsplay2.pdf}
-\end{figure}
+  \textit{Theorem (Chen and Yu, 2002)}: If $G$ is 2-connected and $m \leq 2n - 4$, then for every $x \in V$ there is an independent cut $S$ of $G$ with $x \notin S$.\vskip2ex  
 
-This restructuring tends to balance a portion of the tree and eventually decrease its height. In fact, Sleator and Tarjan proved that the amortized cost per access in this structure is~$\Oh(\lg n)$ for access sequences of length $\Omega(n)$.
-\vskip2ex
+  %This result implies Caro's conjecture since if $G$ is not 2-connected, then $G$ has a cut vertex and therefore an independent cut. 
 
-The \textbf{Dynamic Optimality Conjecture} states that splay trees have cost $\Oh(\OPT(Z))$ for every sequence $Z$ of accesses. From the previous analysis, it can be concluded that splay trees have cost $\Oh(\lg n \cdot \OPT(Z))$.
-\vskip2ex
+  The $2n-4$ bound is \textbf{tight}. %See Figure~\ref{upper_bound_independent_cut}. \vskip1ex
+  \begin{figure}
+    %\includegraphics[scale=2]{imagens.pdf}
+    \scalebox{1.6}{
+      \begin{tikzpicture}[
+        %scale = 1.0,
+        vertice/.style={circle, fill=black, inner sep=0pt, minimum size=6pt},
+        aresta/.style={thick}
+        ]
+        % Parte com 2 vértices
+        \node[vertice] (u) at (1.5,3) {};
+        \node[vertice] (v) at (4.5,3) {};
+        
+        % Parte com n-2 vértices
+        \node[vertice] (w1) at (0,0) {};
+        \node[vertice] (w2) at (1.5,0) {};
+        \node[vertice] (w3) at (3,0) {};
+        \node[vertice] (wn) at (6,0) {};
+        \node at (4.5,0) {$\cdots$};
+        
+        % Aresta a mais
+        \draw[aresta] (u) -- (v);
+        
+        % Arestas do K_{2,n-2}
+        \foreach \w in {w1,w2,w3,wn} {
+          \draw[aresta] (u) -- (\w);
+          \draw[aresta] (v) -- (\w);
+          }
+        \end{tikzpicture}
+        }
+      \caption{Graph obtained from $K_{2,n-2}$ by adding one edge. This graph has two universal vertices and therefore is not fragile. This graph has $2n - 3$ edges.}
+      \label{upper_bound_independent_cut}
+  \end{figure}
+  In 2013, Le and Pfender~\cite{LePfender2013} proved that all graphs with $2n - 3$ edges with no independent cut arise recursively from glueing together triangles and triangular prisms along an edge or triangle. Triangular prisms are also called $\overline{C_6}$.\vskip1ex
+  \begin{figure}
+    \scalebox{1.3}{
+    \begin{tikzpicture}[
+      vertice/.style={circle, fill=black, inner sep=0pt, minimum size=6pt},
+      aresta/.style={thick}
+    ]
+      \node[vertice] (a) at (0,3) {};
+      \node[vertice] (b) at (0,0) {};
+      \node[vertice] (c) at (1.7320,1.5) {};
+      
+      \node[vertice] (d) at (4.2320,1.5) {};
+      \node[vertice] (e) at (5.964,3) {};
+      \node[vertice] (f) at (5.964,0) {};
 
-\begin{block}{Arborally Satisfied Sets\vspace{5pt}}
 
-  Arborally satisfaction is an essential concept for understanding the geometry behind BST searches.
-  A pair of points $\{a,b\}$ from a set $P$ is arborally satisfied if $a$ and $b$ are orthogonally collinear or if there is at least one point from the set $P \setminus \{a,b\}$ that lies within the region bounded by the orthogonal rectangle that has $a$ and $b$ as vertices.
-  A set is \textbf{arborally satisfied} if all pairs of points in the set are arborally satisfied. Below are examples of point sets with their arborally unsatisfied point pairs highlighted.
-    \vskip2ex
-    
+      % Aresta a mais
+      \draw[aresta] (a) -- (b) -- (c) -- (a);
+      \draw[aresta] (d) -- (e) -- (f) -- (d);
+      \draw[aresta] (a) -- (e);
+      \draw[aresta] (b) -- (f);
+      \draw[aresta] (d) -- (c);
+      %\draw[aresta] (u) to[bend left=25] (v);
 
-    \begin{figure}
-    \includegraphics[scale=1.55]{ASS-ABB2.pdf}
-    %\caption{À esquerda, um conjunto $P$ de pontos arboreamente satisfeito. À direita, um conjunto $P$ de pontos com dois pares de pontos arboreamente insatisfeitos com seus retângulos destacados.}
-    \end{figure}
+      %\draw[aresta] (b1) to[bend left=35] (b3);
 
-\end{block}
+      % Arestas do K_{2,n-2}
+      %\foreach \w in {w1,w2,w3,wn} {
+      %    \draw[aresta] (u) -- (\w);
+      %    \draw[aresta] (v) -- (\w);
+      %    \draw[aresta] (w) -- (\w);
+      %}
+    \end{tikzpicture}
+    }
+    \caption{The triangular prism also called $\overline{C_6}$.}
+  \end{figure}
 
-    \end{block}
+  Let $\mathcal{G}$ be the following class of graphs.
+
+  \hspace{35pt}1. $K_3 \in \mathcal{G}$ and $\overline{C_6} \in \mathcal{G}$.
+
+  \hspace{35pt}2. If $G_1 \in \mathcal{G}$, $G_2 \in \{K_3, \overline{C_6}\}$ and $G$ is obtained from $G_1$ and $G_2$ by an \textbf{edge identification}, then $G  \in \mathcal{G}$.
+
+  \hspace{35pt}3. If $G_1 \in \mathcal{G}$, $G_2 = \overline{C_6}$ and $G$ is obtained from $G_1$ and $G_2$ by a \textbf{triangle identification}, then $G  \in \mathcal{G}$.
+  \begin{figure}
+    \includegraphics[scale=1.2]{image_gic1.pdf}
+    \caption{A member of $\mathcal{G}$, obtained by two edge identifications and one triangle identification. The yellow edges indicate the edge indentification and the green triangle indicate the triangle indentification.}
+  \end{figure}
+
+  %In 1996, De Figueiredo and Klein~\cite{defigueiredo_klein_1996} proved that deciding if a graph is fragile is NP-complete. 
+  In 2003, Le and Randerath~\cite{randerath} proved that deciding if a graph with maximum degree 5 is fragile is NP-complete.  
+  By a corollary of the theorem of Chen and Yu, the problem is trivial for graphs with maximum degree 3. As recognizing members of $\mathcal{G}$ can be done in $\mathcal{O}(n^2)$, the problem is also polynomially solvable for graphs with $m = 2n -3$.\vskip2ex
+
+  \textbf{Open problem}: Deciding if a graph $G$ with $2n - 2 \leq m \leq 2n$ and maximum degree 4 is fragile is NP-complete?\vskip1ex
+
+  \end{block}
 
 % ---------------------------------------------------------------------------- %
-\vskip2ex
-\vspace{-5pt}
-	\begin{block}{Extra\vspace{1pt}}
+\vspace{-3pt}
+	\begin{block}{Acknowledgments\vspace{1pt}}
         %Para mais informações, acesse a página do trabalho:
-        For more information, access the repository:
+        %For more information, access the repository:
 
-		\textcolor{jblue}{{\url{https://github.com/BrunoArmondBraga/TCC}}}
+		%\textcolor{jblue}{{\url{https://github.com/BrunoArmondBraga/TCC}}}
     
-    \vskip1ex
-    %Esse projeto contou com o financiamento da FAPESP (n° 2024/04708-2) que foi essencial para o estudo e preparo deste material.
+    %\vskip1ex
+    %During the development of this work, the author received financial support from CNPq -- Conselho Nacional de Desenvolvimento Científico e Tecnológico -- grant \#134249/2025-9.
 
-    During the development of this work, the author received financial support from FAPESP -- grant \#2024/04708-2.
+    The author gratefully acknowledge the financial support sponsored by Brazil's National Council for Scientific and Technological Development (CNPq), grant number 134249/2025-9.
 
 	\end{block}
 
@@ -165,138 +277,216 @@ The \textbf{Dynamic Optimality Conjecture} states that splay trees have cost $\O
 % ---------------------------------------------------------------------------- %
 \begin{column}{0.60\paperwidth} 
   \vspace{-5pt}
-  \begin{block}{Geometric Approach to Search Algorithms\vspace{5pt}}
+  \begin{block}{Forest Cuts\vspace{5pt}}
 
-    In 2009, Demaine, Harmon, Iacono, Kane, and Pătraşcu developed an innovative way to approach the problem. They proved that every execution of a BST search algorithm represents an arborally satisfied set and that every arborally satisfied set represents the execution of a BST search algorithm.\vskip2ex
+    We call a cut $S$ of $G$ a \textit{forest cut} if $G[S]$ is a forest. In other words, we call a cut $S$ of $G$ a forest cut if $G[S]$ is \textbf{acyclic}.
+    \begin{figure}
+      \scalebox{1.3}{
+      \begin{tikzpicture}[
+        vertice/.style={circle, fill=black, inner sep=0pt, minimum size=6pt},
+        aresta/.style={thick}
+      ]
+        \pgfmathsetmacro{\length}{3}
+        % Lado esquerdo
+        \node[vertice] (a1) at (0,4) {};
+        \node[vertice] (a2) at (0,2) {};
+        \node[vertice] (a3) at (0,0) {};
 
-    For a sequence $Z = (z_1, z_2, \ldots, z_m)$ of accesses, the \textbf{geometric view of $Z$} is the set of points $\{(z_i,i) : i = 1,\ldots,m\}$. The \textbf{geometric view of the execution of a search algorithm} to satisfy $Z$ is the set of points $(x,i)$ such that $x$ is the key of one of the nodes visited during the search for key $z_i$, for $i = 1,\ldots,m$. \vskip2ex
+        % Vértices do corte
+        \node[vertice] (c1) at (\length,4) {};
+        \node[vertice] (c2) at (\length,2) {};
+        \node[vertice] (c3) at (\length,0) {};
+
+        % Lado direito
+        \node[vertice] (b1) at ({2*\length},4) {};
+        \node[vertice] (b2) at ({2*\length},2) {};
+        \node[vertice] (b3) at ({2*\length},0) {};
+
+        % Arestas do lado esquerdo
+        \draw[aresta] (a1) -- (a2) -- (a3);
+        \draw[aresta] (a1) to[bend right=35] (a3);
+
+        % Arestas do lado direito
+        \draw[aresta] (b1) -- (b2) -- (b3);
+        \draw[aresta] (c1) -- (c2) -- (c3);
+        \draw[aresta] (b1) to[bend left=35] (b3);
+
+        % Arestas entre os lados e o corte
+        \foreach \x/\y in {a1/c1, a1/c2, a2/c1, a2/c2, a2/c3, a3/c2, a3/c3, c1/b1, c1/b2, c2/b2, c2/b1, c3/b2, c2/b3, c3/b3} {
+            \draw[aresta] (\x) -- (\y);
+        }
+
+        % Representação do vertex cut
+        \draw[red, very thick] (\length,2) ellipse [x radius=0.6, y radius=2.6];
+      \end{tikzpicture}
+      }
+      \caption{Graph with a forest cut in red.}
+    \end{figure}
+
+
+    Kaneko in 2003 and, independently, Chernyshev, Rauch and Rautenbach in 2024 proposed the following Caro's like conjecture about forest cuts:
+    \vskip2ex
+
+    \textbf{Forest Cut Conjecture}: If $m < 3n - 6$, then $G$ has a forest cut. \vskip2ex
+
+    In 2025, Bogdanov et al.~\cite{bogdanov} managed to prove that any connected graph with fewer than $\frac{19n-28}{8}$ edges admits a forest cut which is the best known bound to date.
+
+    %Botler, Couto, Fernandes, de Figueiredo, Gómez, dos Santos and Sato~\cite{botler} stated a generalized conjecture parameterized by a number $\alpha$ with $2 \leq \alpha \leq 3$, where $\alpha = 3$ is exactly the conjecture above. 
+
+    %\textit{$\alpha$-FC Conjecture}: If $G$ is a connected graph with no forest cut, then $m \geq \alpha(n-3) + 3$.
+    
+    \vskip2ex
+    
+    \begin{block}{Upper Bound\vspace{5pt}}
+      Generalizing the example with universal vertices from independent cuts, we can obtain a graph with $3n - 6$ edges that does not have a forest cut by adding the edges to form a triangle in the smaller part of a $K_{3,n-3}$.  
+      
+      Chernyshev et al.~\cite{chernyshev} proved that no maximal planar graph has a forest cut. These graphs also have $3n - 6$ edges.
+
+      These examples show that the $3n-6$ bound is \textbf{tight}.
+      
+    \end{block}
+    %\vskip2ex
+
 
     \begin{figure}
-    \includegraphics[scale=1.7]{conjuntoASS2.pdf}
-    %\caption{À esquerda, a visão geométrica de $Z = (3,1,4,2,5)$. À direita, a visão geométrica da execução do algoritmo de busca que não efetua rotações na ABB ao centro. Os pontos vermelhos indicam as chaves do restante dos nós visitados durante os acessos.}
-    \caption{On the left, the geometric view of Z=(3,1,4,2,5). On the right, the geometric view of the execution of the search algorithm that does not perform rotations in the BST at the center. The red points indicate the keys of the remaining nodes visited during the accesses.}
+      \includegraphics[scale=1.3]{extremal.pdf}
+      \caption{Graphs with $3n - 6$ edges that do not have a forest cut. On the left, a graph obtained from $K_{3,n-3}$ by adding three edges to create three universal vertices. On the right, a maximal planar graph.}
     \end{figure}
-    
-    The cost of an algorithm to satisfy $Z$ is the number of points in the geometric view of its execution. The value of $\OPT(Z)$ is the number of points in a smallest arborally satisfied superset of the geometric view of $Z$.        
-    
-      \end{block}
-      \vskip2ex
 
-      \begin{block}{Greedy Future\vspace{5pt}}
-        \begin{minipage}[t]{0.4\textwidth}
+    \begin{block}{Properties of a Minimal Counterexample\vspace{3pt}}
+
+      One way of tackling the problem is investigating a minimal counterexample to the $\alpha$-FC Conjecture for some fixed $\alpha$. Let $H$ be a counterexample to the $\alpha$-FC Conjecture with the minimum number of vertices where $\alpha = 3$ when not explicitly given.\vskip2ex
+
+      Chernyshev et al.~\cite{chernyshev}; Botler et al.~\cite{botler}; and Bogdanov et al.~\cite{bogdanov} managed to prove some properties of a minimal counterexample that can be used in linear programs to develop lower bounds on the number of edges of $H$. \vskip2ex
+
+      \begin{minipage}[c]{0.4\textwidth}
           \vspace{3pt}
+          The properties proven by those authors are:
 
-          Consider the geometric view $P$ of a sequence $Z$ of accesses. The \textbf{greedy future} algorithm produces an arborally satisfied set $P' \supseteq P$ as follows. Initially $P' = P$. Slide a horizontal line from bottom to top and, as you pass through each point of $P$, add points to $P'$ on the line so that the point set of $P'$ on the line or below it 
-          is arborally satisfied. 
-          \vskip2ex
-          In the context of BSTs, the corresponding algorithm visits only the nodes on the path from the root to the node with the accessed key and rearranges these nodes to bring the next nodes to be visited closer to the root. See the figure on the right: in the first column, the greedy future algorithm, in the second column, the access to the searched key and, in the third, the final restructuring of the BST after this access.
+          1. $H$ is not planar.
+
+          2. $H$ has no universal vertices.
+          
+          3. $H$ is 4-connected.
+          
+          4. The sum of the degrees of the neighbors of every degree-4 vertex in $H$ is at least 19. 
+
+          5. No degree-4 vertex in $H$ has a $C_4$ in its neighborhood.
+          
+          6. Every degree-4 vertex in $H$ has at most one degree-4 neighbor.
+
+          7. Every vertex of degree at least 5 in $H$ has at least two neighbors of degree at least 5.
+
+          8. Let $U$ be the set of degree-4 vertices in $H$. The graph $H[V(H) \setminus U]$ has no independent cut.  
+          
+
+      
         \end{minipage}%
         \hfill
-        \begin{minipage}[t]{0.6\textwidth}
+        \begin{minipage}[c]{0.57\textwidth}
             \begin{figure}[H]
                 \centering
-                \includegraphics[scale=1.3]{gulosoComABB.pdf}
-                %\caption{À esquerda, o algoritmo guloso futurista. No meio, o acesso a chave buscada e à direita a reestruturação final da ABB após este acesso.}
+                \includegraphics[scale=1.55]{planar.pdf}
+            \caption{Both cases of the proof that planar graphs with less than $3n-6$ edges have a forest cut. In each case, the red vertices represent a forest cut.}
             \end{figure}
         \end{minipage}
-    \end{block}
-    \vskip2ex
-	\begin{block}{Wilber Bounds\vspace{5pt}}
-
-%R. Wilber deu os passos pioneiros na delimitação de algoritmos de busca que permitem rotações. O trabalho dele, de 1989, trouxe duas delimitações.
-		\begin{columns}[c,totalwidth=0.60\paperwidth]
-
-		\begin{column}{0.47\columnwidth}
       
-		\begin{block}{Alternation Bound\vspace{5pt}}
 
-      Consider the sequence $Z$ of accesses applied to a static complete binary search tree in which only leaves have keys.
-      The \textbf{preferred child} of a node is the most recently visited child. Wilber proved that the sum of the number of times a preferred child changes during accesses of $Z$
-      is a lower bound for the cost of any search algorithm that satisfies $Z$.\vskip2ex
+    %\vskip2ex
 
-      \begin{figure}[H]
-        \centering
-        \includegraphics[scale=1.2]{alternation.pdf}
-        %\caption{Delimitação para a sequência de acessos $Z = (1,5,3,7,2,6,4)$.}
-        \caption{Alternation bound for the sequence $Z = (3,2,1,4,2,3)$ of accesses.}
-    \end{figure}
+    %In 2025, Braga, Fernandes, Santos and Sato managed to prove that the sum of the degrees of the neighbors of every degree-4 vertex in $H$ is at least 20. This result can be used to prove the $\alpha$-FC Conjecture for $\alpha = 2.4$.
+    \vskip2ex
 
-        \vspace{33pt}
-
-        \end{block}
-        \end{column}
-
-		\begin{column}{0.5\columnwidth}
-      \vspace{-16pt}
-		\begin{block}{Funnel Bound\vspace{5pt}}
-
-      Let $P$ be the geometric view of a sequence $Z$ of accesses. For each point, count the number of right-left alternations of the points below it, going from top to bottom,
-      whose coordinate $x$ is closest to the coordinate $x$ of the analyzed point.
-      The sum of these numbers is a lower bound for the cost of any search algorithm that meets~$Z$.\vskip2ex
-
-      \begin{figure}[H]
-        \centering
-        \includegraphics[scale=1.04]{funnel.pdf}
-        %\caption{Funil do ponto mais acima e suas alternâncias.}
-        \caption{Funnel of the highest point and its 4 alternations.}
-    \end{figure}
-
-
-        \end{block}
-		\end{column}
-		\end{columns}
-
-	\end{block}
-	%\vskip2ex
-
+  \end{block}
+  \vskip2ex
 
 % ---------------------------------------------------------------------------- %
-\begin{block}{\vspace{-27pt}Tango Trees\vspace{5pt}}
+\begin{block}{\vspace{-27pt}$k$-Cyclic Graphs\vspace{5pt}}
 
-  %A estrutura dentro do modelo de computação adotado que possui maior eficiência assintótica conhecida é a árvore tango. 
-  
-  Demaine et al., inspired by the alternation bound, developed in 2007 the tango tree whose cost is $\Oh(\lg \lg n \cdot \OPT(Z))$ for every sequence $Z$ of accesses. This is currently the best-known efficiency in the proposed model. A \textbf{preferred path} is the maximal path that passes only through preferred children from a node to a leaf. The central idea of the tango tree is to store the $\Oh(\lg n)$ nodes of each preferred path in a balanced BST, updating them as the access happen and change the preferred children.
   \vspace{5pt}
 
-  \begin{figure}[H]
-    \centering
-    \includegraphics[scale=1.3]{tangotree2.pdf}
-    %\caption{À esquerda, a árvore de referência para a sequência $Z = (13,11,7,3)$. As cores representam caminhos preferidos. À direita, a própria árvore tango.}
-    \caption{On the left, the reference tree for the sequence $Z = (13,11,7,3)$. The colors represent preferred paths. On the right, an actual tango tree.}
-\end{figure}
+  A graph is \textit{k-cyclic} if every vertex set of size at most $k$ is dominating or has a cycle in its neighborhood.
 
-\vskip1ex
+  Any forest cut disconnects the graph $G$ into at least two components. One of these components has size less than $n/2$. Hence, the forest cut conjecture claims that any $\(\frac{n-1}2\)$-cyclic graph has at least $3n - 6$ edges. \vskip2ex
+
+  \begin{minipage}[c]{0.4\textwidth}
+    Every $k$-cyclic graph for $k > 1$ is also $(k-1)$-cyclic.  
+    This implies that any property on $k$-cyclic $l$-connected graphs holds for ($k+1$)-cyclic $l$-connected graphs. \vskip2ex
+    
+    Botler et al.~\cite{botler} proved lower bounds for the number of edges of 3-connected 1-cyclic and 3-connected 2-cyclic graphs and also conjectured a lower bound for 4-connected 2-cyclic graphs.     
+  \end{minipage}%
+  \hfill
+  \begin{minipage}[c]{0.60\textwidth}
+      \begin{figure}
+    \begin{tikzpicture}[scale=1.4]
+
+    % Elipses (de fora para dentro)
+    \draw[thick] (0,0) ellipse (6cm and 2.5cm);   % 1-cyclic
+    \draw[thick] (0,-0.3) ellipse (5cm and 2cm);   % 2-cyclic
+    \draw[thick] (0,-0.6) ellipse (4cm and 1.5cm);   % 3-cyclic
+
+    % Circulo central
+    \draw[thick] (0,-0.9) ellipse (2cm and 1cm);
+
+    % Labels das elipses
+    \node[right] at (-2.8,1.95) {graphs 3-connected 1-cyclic};
+    \node[right] at (-2.8,1.15) {graphs 3-connected 2-cyclic};
+    \node[right] at (-2.8,0.35) {graphs 3-connected 3-cyclic};
+    \node[right] at (-3.7,-0.85) {\Huge $\ldots$};
+
+    % Texto dentro do círculo
+    \node at (0,-0.6) {graphs with no};
+    \node at (0,-1.1) {forest cut};
+
+    \end{tikzpicture}
+  \caption{Representation of the $k$-cyclicity inclusion.}
+  \end{figure}
+  \end{minipage}
+
+\vskip2ex
 
 
+\end{block}
+\vskip2ex
 \end{block}
 \vspace{-2ex}
 \vspace{-10pt}
 \begin{block}{References}
-	\scriptsize{\begin{thebibliography}{99}    
+	\footnotesize{\begin{thebibliography}{99}    
     \vspace{-4pt}
 
-    \bibitem{geometry_of_bst}
-    Demaine, Erik and Harmon, Dion and Iacono, John and Kane, Daniel and Pătraşcu, Mihai,  
-    ``\textbf{The geometry of binary search trees}'',
-    in ACM-SIAM Symposium on Discrete Algorithms, 2009.
+    \bibitem{bogdanov}
+    I. Bogdanov, E. Iarovikova, G. Sokolov, A. Volostnov, N. Russkin and V. Voronov,
+    \textbf{On forest and bipartite cuts in sparse graphs},
+    in Combinatorics and Number Theory, forthcoming.
 
-    \bibitem{dynamicoptimality}
-    Demaine, Erik and Harmon, Dion and Iacono, John and Pătraşcu, Mihai,  
-    ``\textbf{Dynamic optimality\,---\,{A}lmost}'',
-    in SIAM Journal on Computing, 37(1):240–251, 2007.
+    \bibitem{botler}
+    F. Botler, Y. Couto, C. Fernandes, E. de Figueiredo, R. Gómez, V. dos Santos and C. Sato,
+    \textbf{Extremal Problems on Forest Cuts and Acyclic Neighborhoods in Sparse Graphs},
+    in Proceedings of the 13th European Conference on Combinatorics, Graph Theory and Applications (EUROCOMB), 2025.
 
-    \bibitem{selfadjustingbst}
-    Sleator, D. Dominic and Tarjan, R. Endre,
-    ``\textbf{Self-Adjusting Binary Search Trees}'',
-    in Journal of the ACM, 32(3):652-686, 1985.
+    \bibitem{chernyshev}
+    V. Chernyshev and J. Rauch and D. Rautenbach,
+    ``\textbf{Forest cuts in sparse graphs}'',
+    in Discrete Mathematics, 348(11):114594, 2025.
 
-    \bibitem{lowerbound_wilber}
-    Wilber, Robert, 
-    ``\textbf{Lower bounds for accessing binary search trees with rotations}'',
-    in SIAM Journal on Computing, 18(1):56–67, 1989.
+    \bibitem{defigueiredo_klein_1996}
+    C. M. H. de Figueiredo and S. Klein,  
+    ``\textbf{The {NP}-completeness of multipartite cutset testing}'',
+    in Congressus Numerantium, 119:217-222, 1996.
+
+    \bibitem{LePfender2013}
+    V. Le and F. Pfender,  
+    ``\textbf{Extremal graphs having no stable cutsets}'',
+    in Electronic Journal of Combinatorics, 20(1):\#P35, 2013.
+
+    \bibitem{randerath}
+    V. Le and B. Randerath,
+    ``\textbf{On stable cutsets in line graphs}'',
+    in Theoretical Computer Science, 301(1):463-475, 2003.
 
 	\end{thebibliography}}
-%\hfill{\includegraphics[height=6cm]{logo-ime.svg}}
+%\hfill{%\includegraphics[height=6cm]{logo-ime.svg}}
 \end{block}
 
 \end{column}
